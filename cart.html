@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Your Cart</h2>
+
+<ul id="cartItems"></ul>
+<p id="total"></p>
+
+<a href="billing.html">
+    <button>Proceed to Billing</button>
+</a>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let list = document.getElementById("cartItems");
+
+function displayCart() {
+    list.innerHTML = "";
+    let total = 0;
+
+    if (cart.length === 0) {
+        list.innerHTML = "<li>Cart is empty</li>";
+    } else {
+        cart.forEach((item, index) => {
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+                ${item.name} - ₹${item.price} × ${item.qty}
+                <button onclick="decreaseQty(${index})">−</button>
+                <button onclick="increaseQty(${index})">+</button>
+                <button onclick="deleteItem(${index})">Delete</button>
+            `;
+
+            list.appendChild(li);
+            total += item.price * item.qty;
+        });
+    }
+
+    document.getElementById("total").innerText =
+        "Total Amount: ₹" + total;
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function increaseQty(index) {
+    cart[index].qty++;
+    displayCart();
+}
+
+function decreaseQty(index) {
+    if (cart[index].qty > 1) {
+        cart[index].qty--;
+    }
+    displayCart();
+}
+
+function deleteItem(index) {
+    cart.splice(index, 1);
+    displayCart();
+}
+
+displayCart();
+</script>
+
+</body>
+</html>
