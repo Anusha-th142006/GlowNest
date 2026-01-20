@@ -1,10 +1,22 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Products</title>
+<title>Products - GlowNest</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<nav>
+    <ul>
+        <li class="logo-nav">GlowNest</li>
+        <li><a href="products.html" class="active">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li><a href="payment.html">Payment</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="login.html">Logout</a></li>
+    </ul>
+</nav>
 
 <h2>Beauty Products</h2>
 
@@ -49,9 +61,74 @@
     <button onclick="addToCart('Moisturizer',450)">Add to Cart</button>
 </div>
 
+<div class="card">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_tH853EMqOBayz029ZNakKHLpoq_mzkWo4Q&s">
+    <h3>Eye Cream</h3>
+    <p>₹600</p>
+    <button onclick="addToCart('Eye Cream',600)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://swissbeauty.in/cdn/shop/files/SB-SC52_FOP.jpg?v=1748634115&width=620">
+    <h3>Serum</h3>
+    <p>₹750</p>
+    <button onclick="addToCart('Serum',750)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://m.media-amazon.com/images/I/51fkcoRQbPL._AC_UF1000,1000_QL80_.jpg">
+    <h3>Face Mask</h3>
+    <p>₹350</p>
+    <button onclick="addToCart('Face Mask',350)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://d2p5rd30inmhrb.cloudfront.net/m2/media/catalog/product/d/e/de_tan_water_resistant_sunscreen_1_.jpg">
+    <h3>Sunscreen SPF 50</h3>
+    <p>₹550</p>
+    <button onclick="addToCart('Sunscreen SPF 50',550)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://greencairoindia.com/wp-content/uploads/2020/10/hair-oil-mix_1.png">
+    <h3>Hair Oil</h3>
+    <p>₹400</p>
+    <button onclick="addToCart('Hair Oil',400)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://www.clarins.in/dw/image/v2/AAJY_PRD/on/demandware.static/-/Sites-clarins-master-products/default/dw86507cc1/original/80076239_original_original_A.jpg?sw=680&sh=680">
+    <h3>Body Lotion</h3>
+    <p>₹380</p>
+    <button onclick="addToCart('Body Lotion',380)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzOc1SZscbgoDrZ1sRwg9_Pn8dLADDxlwUAg&s">
+    <h3>Nail Polish</h3>
+    <p>₹280</p>
+    <button onclick="addToCart('Nail Polish',280)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://media6.ppl-media.com//tr:h-235,w-235,c-at_max,dpr-2,q-40,f-avif/static/img/product/324018/dot-and-key-strawberry-lip-balm-for-soft-and-naturally-pink-lips-spf-30-and-vitamin-c-e-fades-lip-pigmentation-for-dark-lips-12g_1_display_1761718444_605616b2.jpg">
+    <h3>Lip Balm</h3>
+    <p>₹200</p>
+    <button onclick="addToCart('Lip Balm',200)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="https://images-static.nykaa.com/media/catalog/product/6/9/6920fedLAK_8901030175671_9.jpg?tr=w-500">
+    <h3>Foundation</h3>
+    <p>₹650</p>
+    <button onclick="addToCart('Foundation',650)">Add to Cart</button>
+</div>
 
 
-<a href="cart.html">Go to Cart</a>
+
+<div style="margin-top: 20px;">
+    <a href="cart.html" style="margin-right: 10px;"><button>Go to Cart</button></a>
+</div>
 
 <script src="script.js"></script>
 </body>

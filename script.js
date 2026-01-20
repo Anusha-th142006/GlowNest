@@ -88,8 +88,14 @@ function displayCart() {
         });
     }
 
+    let discount = 0;
+    if (total > 1000) {
+        discount = total * 0.1;
+    }
+    let finalTotal = total - discount;
+
     document.getElementById("total").innerText =
-        "Total Amount: ₹" + total;
+        "Total Amount: ₹" + finalTotal;
 
     localStorage.setItem("cart", JSON.stringify(cart));
 }
@@ -133,30 +139,49 @@ function displayBilling() {
     let total = 0;
 
     if (cart.length === 0) {
-        billList.innerHTML = "<li>No items in cart</li>";
-    } else {
-        cart.forEach(item => {
-            let li = document.createElement("li");
-            li.innerText =
-                `${item.name} - ₹${item.price} × ${item.qty}`;
-
-            billList.appendChild(li);
-            total += item.price * item.qty;
-        });
-    }
-
-    billTotal.innerText = "Total Payable Amount: ₹" + total;
-}
-function placeOrder() {
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
+        billList.innerHTML = "No items in cart";
+        billTotal.innerText = "";
         return;
     }
 
-    alert("Order Placed Successfully!");
+    cart.forEach(item => {
+        let price = Number(item.price);
+        let qty = Number(item.qty);
+        let li = document.createElement("li");
+        li.innerText = `${item.name} - ₹${price} × ${qty}`;
+        billList.appendChild(li);
+        total += price * qty;
+    });
 
-    localStorage.removeItem("cart");
-    window.location.href = "products.html";
+    let discount = 0;
+    if (total > 1000) {
+        discount = total * 0.10;
+    }
+    let finalTotal = total - discount;
+
+    billTotal.innerHTML = `
+        Total Amount: ₹${total}<br>
+        Discount (10%): ₹${discount}<br>
+        <strong>Final Payable Amount: ₹${finalTotal}</strong>
+    `;
+}
+
+/* Place Order - navigates to payment and stores last order */
+function placeOrder() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    if (!cart || cart.length === 0) {
+        alert("Your cart is empty. Add items before placing an order.");
+        return;
+    }
+
+    // Save a snapshot of the order for the payment page or record keeping
+    let order = {
+        items: cart,
+        timestamp: new Date().toLocaleString()
+    };
+    localStorage.setItem("lastOrder", JSON.stringify(order));
+
+    // Redirect to payment page (payment page clears the cart on successful pay)
+    window.location.href = "payment.html";
 }

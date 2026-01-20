@@ -1,71 +1,35 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Cart</title>
+<title>Cart - GlowNest</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<nav>
+    <ul>
+        <li class="logo-nav">GlowNest</li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html" class="active">Cart</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li><a href="payment.html">Payment</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="login.html">Logout</a></li>
+    </ul>
+</nav>
 
 <h2>Your Cart</h2>
 
 <ul id="cartItems"></ul>
 <p id="total"></p>
 
-<a href="billing.html">
-    <button>Proceed to Billing</button>
-</a>
+<div style="margin-top: 20px;">
+    <a href="billing.html" style="margin-right: 10px;">
+        <button>Proceed to Billing</button>
+    </a>
+</div>
 
-<script>
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
-let list = document.getElementById("cartItems");
-
-function displayCart() {
-    list.innerHTML = "";
-    let total = 0;
-
-    if (cart.length === 0) {
-        list.innerHTML = "<li>Cart is empty</li>";
-    } else {
-        cart.forEach((item, index) => {
-            let li = document.createElement("li");
-
-            li.innerHTML = `
-                ${item.name} - ₹${item.price} × ${item.qty}
-                <button onclick="decreaseQty(${index})">−</button>
-                <button onclick="increaseQty(${index})">+</button>
-                <button onclick="deleteItem(${index})">Delete</button>
-            `;
-
-            list.appendChild(li);
-            total += item.price * item.qty;
-        });
-    }
-
-    document.getElementById("total").innerText =
-        "Total Amount: ₹" + total;
-
-    localStorage.setItem("cart", JSON.stringify(cart));
-}
-
-function increaseQty(index) {
-    cart[index].qty++;
-    displayCart();
-}
-
-function decreaseQty(index) {
-    if (cart[index].qty > 1) {
-        cart[index].qty--;
-    }
-    displayCart();
-}
-
-function deleteItem(index) {
-    cart.splice(index, 1);
-    displayCart();
-}
-
-displayCart();
-</script>
+<script src="script.js"></script>
 
 </body>
 </html>

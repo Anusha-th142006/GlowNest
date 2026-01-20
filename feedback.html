@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feedback - GlowNest</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .feedback-container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-container h2 {
+            color: #d946a6;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d946a6;
+            box-shadow: 0 0 5px rgba(217, 70, 166, 0.3);
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .rating-group input[type="radio"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .rating-group label {
+            display: inline;
+            margin: 0 10px 0 0;
+            font-weight: normal;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .button-group button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit {
+            background-color: #d946a6;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #c13a8f;
+        }
+
+        .btn-reset {
+            background-color: #ddd;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background-color: #bbb;
+        }
+
+        .btn-back {
+            background-color: #666;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-back:hover {
+            background-color: #555;
+        }
+
+        .success-message {
+            display: none;
+            background-color: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .feedback-list {
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .feedback-item {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #d946a6;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .feedback-item h4 {
+            color: #d946a6;
+            margin: 0 0 5px 0;
+        }
+
+        .feedback-item p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .feedback-rating {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background-color: #ddd;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background-color: #d946a6;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li class="logo-nav">GlowNest</li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li><a href="payment.html">Payment</a></li>
+        <li><a href="feedback.html" class="active">Feedback</a></li>
+        <li><a href="login.html">Logout</a></li>
+    </ul>
+</nav>
+
+<div class="feedback-container">
+    <h2>Share Your Feedback</h2>
+    <div class="success-message" id="successMessage">
+        ✓ Thank you! Your feedback has been submitted successfully.
+    </div>
+
+    <form id="feedbackForm">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category *</label>
+            <select id="category" name="category" required>
+                <option value="">-- Select Category --</option>
+                <option value="product">Product Quality</option>
+                <option value="shipping">Shipping & Delivery</option>
+                <option value="customer-service">Customer Service</option>
+                <option value="website">Website Experience</option>
+                <option value="pricing">Pricing</option>
+                <option value="general">General Feedback</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Overall Rating *</label>
+            <div class="rating-group">
+                <input type="radio" id="rating5" name="rating" value="5" required>
+                <label for="rating5">⭐⭐⭐⭐⭐ Excellent</label>
+                
+                <input type="radio" id="rating4" name="rating" value="4">
+                <label for="rating4">⭐⭐⭐⭐ Good</label>
+                
+                <input type="radio" id="rating3" name="rating" value="3">
+                <label for="rating3">⭐⭐⭐ Average</label>
+                
+                <input type="radio" id="rating2" name="rating" value="2">
+                <label for="rating2">⭐⭐ Poor</label>
+                
+                <input type="radio" id="rating1" name="rating" value="1">
+                <label for="rating1">⭐ Very Poor</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="message">Feedback Message *</label>
+            <textarea id="message" name="message" placeholder="Please share your thoughts, suggestions, or complaints..." required></textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn-submit">Submit Feedback</button>
+            <button type="reset" class="btn-reset">Clear Form</button>
+        </div>
+    </form>
+
+    <button class="btn-back" onclick="goBack()">← Back</button>
+</div>
+
+<div class="feedback-list">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('form')">Submit Feedback</button>
+        <button class="tab-btn" onclick="switchTab('reviews')">View Feedback</button>
+    </div>
+
+    <div id="reviews" class="tab-content active">
+        <h3 style="text-align: center; color: #d946a6;">Recent Feedback</h3>
+        <div id="feedbackDisplay"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+    // Initialize feedback form
+    document.addEventListener("DOMContentLoaded", function() {
+        displayAllFeedback();
+    });
+
+    // Handle form submission
+    document.getElementById("feedbackForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let feedback = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            category: document.getElementById("category").value,
+            rating: document.querySelector('input[name="rating"]:checked').value,
+            message: document.getElementById("message").value,
+            timestamp: new Date().toLocaleString()
+        };
+
+        // Get existing feedbacks
+        let feedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+        feedbacks.push(feedback);
+        localStorage.setItem("feedbacks", JSON.stringify(feedbacks));
+
+        // Show success message
+        document.getElementById("successMessage").style.display = "block";
+        
+        // Reset form
+        document.getElementById("feedbackForm").reset();
+
+        // Hide success message after 3 seconds
+        setTimeout(function() {
+            document.getElementById("successMessage").style.display = "none";
+        }, 3000);
+
+        // Refresh feedback display
+        displayAllFeedback();
+    });
+
+    function displayAllFeedback() {
+        let feedbacks = JSON.parse(localStorage.getItem("feedbacks")) || [];
+        let display = document.getElementById("feedbackDisplay");
+        
+        if (feedbacks.length === 0) {
+            display.innerHTML = "<p style='text-align: center; color: #999;'>No feedback yet. Be the first to share!</p>";
+            return;
+        }
+
+        display.innerHTML = "";
+        feedbacks.reverse().forEach(fb => {
+            let stars = "⭐".repeat(fb.rating);
+            let feedbackDiv = document.createElement("div");
+            feedbackDiv.className = "feedback-item";
+            feedbackDiv.innerHTML = `
+                <h4>${fb.name}</h4>
+                <p><strong>Category:</strong> ${fb.category}</p>
+                <p><strong>Rating:</strong> <span class="feedback-rating">${stars} (${fb.rating}/5)</span></p>
+                <p><strong>Feedback:</strong> ${fb.message}</p>
+                <p style="font-size: 12px; color: #999; margin-top: 10px;">${fb.timestamp}</p>
+            `;
+            display.appendChild(feedbackDiv);
+        });
+    }
+
+    function switchTab(tab) {
+        // Hide all tab contents
+        document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+
+        // Show selected tab
+        if (tab === "form") {
+            document.getElementById("feedbackForm").parentElement.classList.add("active");
+            document.querySelectorAll(".tab-btn")[0].classList.add("active");
+        } else if (tab === "reviews") {
+            document.getElementById("reviews").classList.add("active");
+            document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        }
+    }
+
+    function goBack() {
+        window.location.href = "products.html";
+    }
+</script>
+
+</body>
+</html>

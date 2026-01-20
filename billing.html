@@ -1,20 +1,38 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Billing</title>
+    <title>Billing - GlowNest</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<nav>
+    <ul>
+        <li class="logo-nav">GlowNest</li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="billing.html" class="active">Billing</a></li>
+        <li><a href="payment.html">Payment</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="login.html">Logout</a></li>
+    </ul>
+</nav>
 
 <h2>Billing Details</h2>
 
 <ul id="billItems"></ul>
 <p id="billTotal"></p>
 
-<!-- Place Order Button -->
 <button onclick="placeOrder()">Place Order</button>
 
+<div style="margin-top: 20px;">
+    <a href="products.html">
+        <button>Continue Shopping</button>
+    </a>
+</div>
+
 <script src="script.js"></script>
+
 <script>
     displayBilling();
 </script>

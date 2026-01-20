@@ -1,21 +1,548 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Payment</title>
+<title>Payment - GlowNest</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<nav>
+    <ul>
+        <li class="logo-nav">GlowNest</li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li><a href="payment.html" class="active">Payment</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="login.html">Logout</a></li>
+    </ul>
+</nav>
+
 <h2>Payment Page</h2>
 
-<p>Select Payment Method</p>
+<!-- Order Review Section -->
+<div id="orderReviewSection" style="margin:20px 0; background:#f5f5f5; padding:20px; border-radius:8px; max-width:600px;">
+    <h3 style="margin-top:0; color:#1a7f37;">Order Summary</h3>
+    <div id="orderItems" style="background:white; padding:15px; border-radius:6px; margin-bottom:15px; max-height:200px; overflow-y:auto;">
+        <p style="color:#999;">Loading order details...</p>
+    </div>
+    <div style="background:white; padding:15px; border-radius:6px; border-top:2px solid #e0e0e0;">
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span>Subtotal:</span>
+            <span id="subtotalAmount">₹0</span>
+        </p>
+        <p style="margin:8px 0; display:flex; justify-content:space-between;" id="discountRow" style="display:none;">
+            <span style="color:#d63031; font-weight:600;">Discount (10%):</span>
+            <span id="discountAmount" style="color:#d63031; font-weight:600;">-₹0</span>
+        </p>
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span>Shipping:</span>
+            <span id="shippingAmount" style="color:#1a7f37;">Free</span>
+        </p>
+        <p style="margin:12px 0; display:flex; justify-content:space-between; font-weight:bold; font-size:18px; color:#1a7f37; border-top:2px solid #e0e0e0; padding-top:12px; background:#fffbf0; padding:12px; border-radius:6px;">
+            <span>Final Total:</span>
+            <span id="totalAmount">₹0</span>
+        </p>
+    </div>
+</div>
 
-<button onclick="pay()">Pay Now</button>
+<!-- Payment Action Buttons -->
+<div id="paymentButtonsSection" style="margin:20px 0; background:#fff; padding:20px; border-radius:8px; max-width:600px; text-align:center;">
+    <p style="margin-bottom:20px; font-size:16px; color:#333;">Select how you want to proceed with your payment</p>
+    <div style="display:flex; gap:12px; flex-direction:column;">
+        <button type="button" onclick="processOnlinePayment()" style="padding:14px 24px; background:linear-gradient(135deg, #1a7f37 0%, #0d5c2a 100%); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px; box-shadow:0 4px 15px rgba(26, 127, 55, 0.2); transition:all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(26, 127, 55, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(26, 127, 55, 0.2)'">💳 Pay Online (UPI/Card)</button>
+        <button type="button" onclick="processCashOnDelivery()" style="padding:14px 24px; background:#fff3cd; color:#856404; border:2px solid #ff9800; border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px; transition:all 0.3s ease;" onmouseover="this.style.background='#ffe8a8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#fff3cd'; this.style.transform='translateY(0)'">🚚 Cash on Delivery</button>
+    </div>
+</div>
+
+<!-- Payment Processing Animation -->
+<div id="processingOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); display:none; justify-content:center; align-items:center; z-index:1000;">
+    <div style="background:white; padding:40px; border-radius:12px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+        <div style="margin-bottom:20px;">
+            <div style="width:50px; height:50px; border:4px solid #e0e0e0; border-top:4px solid #1a7f37; border-radius:50%; margin:0 auto; animation:spin 1s linear infinite;"></div>
+        </div>
+        <p id="processingText" style="margin:0; font-size:18px; color:#333;">Processing Payment...</p>
+        <p style="margin:10px 0 0 0; color:#999; font-size:14px;">Please wait while we verify your payment</p>
+    </div>
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</div>
+
+<!-- Order Confirmation Section -->
+<div id="paymentConfirmation" style="display:none; margin-top:20px; background:linear-gradient(135deg, #e6ffed 0%, #f0fff4 100%); padding:30px; border-radius:12px; border-left:6px solid #1a7f37; max-width:600px;">
+    <div style="text-align:center; margin-bottom:20px;">
+        <div style="width:60px; height:60px; background:#1a7f37; border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:36px;">✓</span>
+        </div>
+        <h3 style="margin:0 0 10px 0; color:#1a7f37; font-size:24px;">Payment Successful!</h3>
+        <p style="margin:0; color:#666;">Your order has been confirmed</p>
+    </div>
+
+    <div style="background:white; padding:20px; border-radius:8px; margin-bottom:20px;">
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span style="font-weight:600;">Order ID:</span>
+            <span style="color:#1a7f37; font-weight:600;" id="orderId"></span>
+        </p>
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span style="font-weight:600;">Payment Method:</span>
+            <span id="paidMethod"></span>
+        </p>
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span style="font-weight:600;">Amount Paid:</span>
+            <span style="color:#1a7f37; font-weight:600;" id="paidAmount"></span>
+        </p>
+        <p style="margin:8px 0; display:flex; justify-content:space-between;">
+            <span style="font-weight:600;">Date & Time:</span>
+            <span id="paymentTime"></span>
+        </p>
+    </div>
+
+    <!-- Delivery Status -->
+    <div style="background:white; padding:20px; border-radius:8px; margin-bottom:20px;">
+        <h4 style="margin-top:0; color:#1a7f37;">Delivery Status</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:15px 0;">
+            <div style="text-align:center; flex:1;">
+                <div style="width:40px; height:40px; background:#1a7f37; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;">✓</div>
+                <p style="margin:0; font-size:12px; color:#666;">Order Confirmed</p>
+            </div>
+            <div style="flex:1; height:2px; background:#1a7f37; margin:0 10px; margin-top:18px;"></div>
+            <div style="text-align:center; flex:1;">
+                <div style="width:40px; height:40px; background:#f0f0f0; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; color:#999; font-weight:bold;">→</div>
+                <p style="margin:0; font-size:12px; color:#999;">Processing</p>
+            </div>
+            <div style="flex:1; height:2px; background:#e0e0e0; margin:0 10px; margin-top:18px;"></div>
+            <div style="text-align:center; flex:1;">
+                <div style="width:40px; height:40px; background:#f0f0f0; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; color:#999; font-weight:bold;">📦</div>
+                <p style="margin:0; font-size:12px; color:#999;">Shipped</p>
+            </div>
+            <div style="flex:1; height:2px; background:#e0e0e0; margin:0 10px; margin-top:18px;"></div>
+            <div style="text-align:center; flex:1;">
+                <div style="width:40px; height:40px; background:#f0f0f0; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; color:#999; font-weight:bold;">🚚</div>
+                <p style="margin:0; font-size:12px; color:#999;">Delivered</p>
+            </div>
+        </div>
+        <p style="margin:15px 0 0 0; padding:12px; background:#fffbf0; border-radius:6px; color:#856404; font-size:13px;">
+            📍 Expected Delivery: <strong id="deliveryDate">5-7 business days</strong>
+        </p>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="button" onclick="downloadInvoice()" style="flex:1; padding:12px 20px; background:linear-gradient(135deg, #1a7f37 0%, #0d5c2a 100%); color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">📄 Download Invoice</button>
+        <button type="button" onclick="showFeedbackForm()" style="flex:1; padding:12px 20px; background:#1a7f37; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">💬 Share Feedback</button>
+    </div>
+</div>
+
+<div id="feedbackSection" style="display:none; margin-top:30px; background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%); padding:30px; border-radius:12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-width:600px; margin-left:auto; margin-right:auto;">
+    <div style="text-align:center; margin-bottom:25px;">
+        <h3 style="margin:0 0 10px 0; color:#1a7f37; font-size:24px;">We'd Love Your Feedback! 💚</h3>
+        <p style="color:#666; margin:0; font-size:14px;">Help us improve your shopping experience</p>
+    </div>
+    
+    <form id="paymentFeedbackForm">
+        <div style="margin-bottom:18px;">
+            <label for="fb_name" style="display:block; margin-bottom:8px; color:#333; font-weight:500;">Your Name</label>
+            <input type="text" id="fb_name" placeholder="Enter your full name" style="width:100%; padding:12px 15px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; box-sizing:border-box; transition:border-color 0.3s; font-family:inherit;" required onfocus="this.style.borderColor='#1a7f37'" onblur="this.style.borderColor='#e0e0e0'">
+        </div>
+        
+        <div style="margin-bottom:18px;">
+            <label for="fb_email" style="display:block; margin-bottom:8px; color:#333; font-weight:500;">Email Address</label>
+            <input type="email" id="fb_email" placeholder="your.email@example.com" style="width:100%; padding:12px 15px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; box-sizing:border-box; transition:border-color 0.3s; font-family:inherit;" required onfocus="this.style.borderColor='#1a7f37'" onblur="this.style.borderColor='#e0e0e0'">
+        </div>
+        
+        <div style="margin-bottom:18px;">
+            <label for="fb_rating" style="display:block; margin-bottom:8px; color:#333; font-weight:500;">How would you rate us? ⭐</label>
+            <select id="fb_rating" style="width:100%; padding:12px 15px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; box-sizing:border-box; transition:border-color 0.3s; cursor:pointer; font-family:inherit; background-color:white;" required onfocus="this.style.borderColor='#1a7f37'" onblur="this.style.borderColor='#e0e0e0'">
+                <option value="">Select a rating</option>
+                <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                <option value="4">⭐⭐⭐⭐ 4 - Good</option>
+                <option value="3">⭐⭐⭐ 3 - Average</option>
+                <option value="2">⭐⭐ 2 - Poor</option>
+                <option value="1">⭐ 1 - Very Poor</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom:20px;">
+            <label for="fb_message" style="display:block; margin-bottom:8px; color:#333; font-weight:500;">Your Feedback</label>
+            <textarea id="fb_message" placeholder="Share your thoughts, suggestions, or comments..." style="width:100%; padding:12px 15px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; box-sizing:border-box; min-height:120px; resize:vertical; transition:border-color 0.3s; font-family:inherit;" required onfocus="this.style.borderColor='#1a7f37'" onblur="this.style.borderColor='#e0e0e0'"></textarea>
+        </div>
+        
+        <div style="display:flex; gap:10px; margin-top:25px;">
+            <button type="submit" style="flex:1; padding:12px 20px; background:linear-gradient(135deg, #1a7f37 0%, #0d5c2a 100%); color:white; border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(26,127,55,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">Submit Feedback</button>
+            <button type="button" onclick="closeFeedbackForm()" style="flex:1; padding:12px 20px; background:#f0f0f0; color:#333; border:2px solid #e0e0e0; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:background 0.2s;" onmouseover="this.style.background='#e0e0e0'" onmouseout="this.style.background='#f0f0f0'">Skip</button>
+        </div>
+    </form>
+
+    <div id="fbSuccess" style="display:none; margin-top:20px; background:#e6ffed; padding:16px; border-radius:8px; border-left:5px solid #1a7f37; text-align:center;">
+        <p style="color:#1a7f37; margin:0; font-weight:500;">✓ Thanks — your feedback was submitted!</p>
+    </div>
+
+    <div id="displayedFeedback" style="display:none; margin-top:25px; background:#ffffff; padding:20px; border-radius:8px; border:2px solid #1a7f37; box-shadow: 0 4px 12px rgba(26,127,55,0.15);">
+        <h4 style="color:#1a7f37; margin:0 0 15px 0; font-size:18px;">✓ Your Feedback Received</h4>
+        <div style="background:#f5f7fa; padding:15px; border-radius:6px; margin-bottom:15px;">
+            <p style="margin:8px 0; color:#333;"><strong style="color:#1a7f37;">Name:</strong> <span id="displayName"></span></p>
+            <p style="margin:8px 0; color:#333;"><strong style="color:#1a7f37;">Email:</strong> <span id="displayEmail"></span></p>
+            <p style="margin:8px 0; color:#333;"><strong style="color:#1a7f37;">Rating:</strong> <span id="displayRating" style="color:#1a7f37; font-weight:600;"></span></p>
+            <p style="margin:8px 0; color:#333;"><strong style="color:#1a7f37;">Message:</strong></p>
+            <p style="margin:8px 0; color:#555; padding:10px; background:white; border-radius:4px; border-left:3px solid #1a7f37;" id="displayMessage"></p>
+        </div>
+        <button type="button" onclick="continueShopping()" style="width:100%; padding:12px 20px; background:linear-gradient(135deg, #1a7f37 0%, #0d5c2a 100%); color:white; border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(26,127,55,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">Continue Shopping</button>
+    </div>
+</div>
 
 <script>
+// show UPI field when an app/UPI method is selected
+document.querySelectorAll('input[name="method"]').forEach(r => r.addEventListener('change', function(){
+    const upiField = document.getElementById('upiField');
+    const codField = document.getElementById('codField');
+    if (this.value === 'UPI' || this.value === 'PhonePe' || this.value === 'GPay') {
+        upiField.style.display = 'block';
+        codField.style.display = 'none';
+    } else if (this.value === 'Cash on Delivery') {
+        upiField.style.display = 'none';
+        codField.style.display = 'block';
+    } else {
+        upiField.style.display = 'none';
+        codField.style.display = 'none';
+    }
+}));
+
 function pay() {
-    alert("Payment Successful 🎉");
-    localStorage.removeItem("cart");
+    const methodEl = document.querySelector('input[name="method"]:checked');
+    if (!methodEl) { alert('Please select a payment method.'); return; }
+    const method = methodEl.value;
+    const upiId = document.getElementById('upiId').value.trim();
+    if ((method === 'UPI' || method === 'PhonePe' || method === 'GPay') && upiId === '') {
+        alert('Please enter your UPI ID or phone number for the selected method.');
+        return;
+    }
+
+    // If Cash on Delivery, skip payment processing and go directly to feedback
+    if (method === 'Cash on Delivery') {
+        processCashOnDelivery(method, upiId);
+        return;
+    }
+
+    // Show processing overlay for other payment methods
+    document.getElementById('processingOverlay').style.display = 'flex';
+    
+    // Simulate payment gateway processing
+    setTimeout(() => {
+        processPayment(method, upiId);
+    }, 3000); // 3 second processing time
+}
+
+function processOnlinePayment() {
+    // Show processing overlay
+    document.getElementById('processingOverlay').style.display = 'flex';
+    
+    // Simulate payment gateway processing
+    setTimeout(() => {
+        processPayment('Online Payment (UPI/Card)', '');
+    }, 3000); // 3 second processing time
+}
+
+function processCashOnDelivery() {
+    // Generate Order ID
+    const orderId = 'GN' + Date.now();
+    
+    // Get cart total with discount
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let subtotal = 0;
+    cart.forEach(item => {
+        const price = parseFloat(item.price) || 0;
+        const qty = item.qty || 1;
+        subtotal += price * qty;
+    });
+    
+    // Apply discount
+    let discount = 0;
+    if (subtotal > 1000) {
+        discount = subtotal * 0.1; // 10% discount
+    }
+    const totalAmount = subtotal - discount;
+
+    // Create comprehensive payment record
+    const paymentRecord = {
+        orderId: orderId,
+        method: 'Cash on Delivery',
+        upi: '',
+        timestamp: new Date().toLocaleString(),
+        subtotal: subtotal,
+        discount: discount,
+        amount: totalAmount,
+        items: cart,
+        status: 'Confirmed - Awaiting Payment',
+        deliveryDate: getDeliveryDate()
+    };
+
+    // Save to localStorage
+    const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+    payments.push(paymentRecord);
+    localStorage.setItem('payments', JSON.stringify(payments));
+    localStorage.removeItem('cart');
+
+    // Redirect to feedback page
+    window.location.href = 'payment-feedback.html';
+}
+
+function processPayment(method, upiId) {
+    // Generate Order ID
+    const orderId = 'GN' + Date.now();
+    
+    // Get cart total with discount
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let subtotal = 0;
+    cart.forEach(item => {
+        const price = parseFloat(item.price) || 0;
+        const qty = item.qty || 1;
+        subtotal += price * qty;
+    });
+    
+    // Apply discount
+    let discount = 0;
+    if (subtotal > 1000) {
+        discount = subtotal * 0.1; // 10% discount
+    }
+    const totalAmount = subtotal - discount;
+
+    // Create comprehensive payment record
+    const paymentRecord = {
+        orderId: orderId,
+        method: method,
+        upi: upiId || '',
+        timestamp: new Date().toLocaleString(),
+        subtotal: subtotal,
+        discount: discount,
+        amount: totalAmount,
+        items: cart,
+        status: 'Confirmed',
+        deliveryDate: getDeliveryDate()
+    };
+
+    // Save to localStorage
+    const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+    payments.push(paymentRecord);
+    localStorage.setItem('payments', JSON.stringify(payments));
+    localStorage.removeItem('cart');
+
+    // Hide processing overlay
+    document.getElementById('processingOverlay').style.display = 'none';
+
+    // Hide payment form and show confirmation
+    document.getElementById('paymentButtonsSection').style.display = 'none';
+    document.getElementById('orderReviewSection').style.display = 'none';
+
+    // Display confirmation details
+    document.getElementById('orderId').innerText = orderId;
+    document.getElementById('paidMethod').innerText = method;
+    document.getElementById('paidAmount').innerText = '₹' + totalAmount.toFixed(2);
+    document.getElementById('paymentTime').innerText = new Date().toLocaleString();
+    document.getElementById('deliveryDate').innerText = paymentRecord.deliveryDate;
+    
+    document.getElementById('paymentConfirmation').style.display = 'block';
+}
+
+function processCOD(method, upiId) {
+    // Generate Order ID
+    const orderId = 'GN' + Date.now();
+    
+    // Get cart total with discount
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let subtotal = 0;
+    cart.forEach(item => {
+        const price = parseFloat(item.price) || 0;
+        const qty = item.qty || 1;
+        subtotal += price * qty;
+    });
+    
+    // Apply discount
+    let discount = 0;
+    if (subtotal > 1000) {
+        discount = subtotal * 0.1; // 10% discount
+    }
+    const totalAmount = subtotal - discount;
+
+    // Create comprehensive payment record
+    const paymentRecord = {
+        orderId: orderId,
+        method: method,
+        upi: upiId || '',
+        timestamp: new Date().toLocaleString(),
+        subtotal: subtotal,
+        discount: discount,
+        amount: totalAmount,
+        items: cart,
+        status: 'Confirmed - Awaiting Payment',
+        deliveryDate: getDeliveryDate()
+    };
+
+    // Save to localStorage
+    const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+    payments.push(paymentRecord);
+    localStorage.setItem('payments', JSON.stringify(payments));
+    localStorage.removeItem('cart');
+
+    // Redirect to feedback page
+    window.location.href = 'payment-feedback.html';
+}
+
+function getDeliveryDate() {
+    const deliveryDays = 5;
+    const today = new Date();
+    const deliveryDate = new Date(today.getTime() + deliveryDays * 24 * 60 * 60 * 1000);
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return deliveryDate.toLocaleDateString('en-IN', options);
+}
+
+function downloadInvoice() {
+    const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+    const lastPayment = payments[payments.length - 1];
+    
+    let invoiceContent = `
+GlowNest - Invoice
+==========================================
+Order ID: ${lastPayment.orderId}
+Date: ${lastPayment.timestamp}
+
+Items:
+`;
+    
+    let total = 0;
+    lastPayment.items.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        invoiceContent += `\n${item.name} x ${item.quantity} = ₹${itemTotal.toFixed(2)}`;
+    });
+
+    invoiceContent += `\n\nTotal: ₹${total.toFixed(2)}
+Payment Method: ${lastPayment.method}
+Status: ${lastPayment.status}
+==========================================
+Thank you for shopping with GlowNest!
+    `;
+
+    // Create and download file
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(invoiceContent));
+    element.setAttribute('download', `Invoice_${lastPayment.orderId}.txt`);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    
+    alert('Invoice downloaded successfully!');
+}
+
+function showFeedbackForm() {
+    // Redirect to separate feedback page
+    window.location.href = 'payment-feedback.html';
+}
+
+function closeFeedbackForm() {
+    document.getElementById('feedbackSection').style.display = 'none';
+    document.getElementById('paymentFeedbackForm').reset();
+    document.getElementById('fbSuccess').style.display = 'none';
+}
+
+function continueShopping() {
+    window.location.href = 'products.html';
+}
+
+// Load order summary on page load
+window.addEventListener('load', function() {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const orderItemsDiv = document.getElementById('orderItems');
+    
+    if (cart.length === 0) {
+        orderItemsDiv.innerHTML = '<p style="color:#999;">Your cart is empty</p>';
+        return;
+    }
+
+    let itemsHTML = '';
+    let subtotal = 0;
+
+    cart.forEach((item, index) => {
+        const price = parseFloat(item.price) || 0;
+        const qty = item.qty || 1;
+        const itemTotal = price * qty;
+        subtotal += itemTotal;
+        itemsHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f0f0;">
+                <div>
+                    <p style="margin:0; font-weight:600; color:#333;">${item.name}</p>
+                    <p style="margin:4px 0 0 0; font-size:13px; color:#999;">Qty: ${qty} × ₹${price.toFixed(2)}</p>
+                </div>
+                <p style="margin:0; font-weight:600; color:#1a7f37;">₹${itemTotal.toFixed(2)}</p>
+            </div>
+        `;
+    });
+
+    // Calculate discount
+    let discount = 0;
+    if (subtotal > 1000) {
+        discount = subtotal * 0.1; // 10% discount for orders > ₹1000
+    }
+    
+    const finalTotal = subtotal - discount;
+
+    orderItemsDiv.innerHTML = itemsHTML;
+    document.getElementById('subtotalAmount').innerText = '₹' + subtotal.toFixed(2);
+    
+    // Show discount row only if discount exists
+    if (discount > 0) {
+        document.getElementById('discountRow').style.display = 'flex';
+        document.getElementById('discountAmount').innerText = '-₹' + discount.toFixed(2);
+    } else {
+        document.getElementById('discountRow').style.display = 'none';
+    }
+    
+    document.getElementById('totalAmount').innerText = '₹' + finalTotal.toFixed(2);
+});
+
+// feedback submission on payment page
+document.getElementById('paymentFeedbackForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('fb_name').value.trim();
+    const email = document.getElementById('fb_email').value.trim();
+    const rating = document.getElementById('fb_rating').value;
+    const message = document.getElementById('fb_message').value.trim();
+    
+    const fb = {
+        name: name,
+        email: email,
+        rating: rating,
+        message: message,
+        timestamp: new Date().toLocaleString(),
+        source: 'payment'
+    };
+    const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+    feedbacks.push(fb);
+    localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+
+    // Hide form and show success message
+    document.getElementById('paymentFeedbackForm').style.display = 'none';
+    document.getElementById('fbSuccess').style.display = 'block';
+    
+    // Display the feedback
+    document.getElementById('displayName').innerText = name;
+    document.getElementById('displayEmail').innerText = email;
+    document.getElementById('displayRating').innerText = rating + ' - ' + getRatingText(rating);
+    document.getElementById('displayMessage').innerText = message;
+    document.getElementById('displayedFeedback').style.display = 'block';
+});
+
+function getRatingText(rating) {
+    const ratings = {
+        '5': 'Excellent',
+        '4': 'Good',
+        '3': 'Average',
+        '2': 'Poor',
+        '1': 'Very Poor'
+    };
+    return ratings[rating] || '';
 }
 </script>
 
